@@ -1,0 +1,29 @@
+[
+  {
+    "id": "01-print", "split": "training", "title": "Your first Python program",
+    "objective": "Print a message and identify a string literal.",
+    "script": "Using Python 3.12 and IDLE, type print('Hello, Python!'). Run the file. The text inside the quotes is a string. print displays it. Change the message and run it again.",
+    "code": "print('Hello, Python!')\n",
+    "exercise": "Print your own greeting on one line.",
+    "solution": "print('Hello, learner!')\n",
+    "next_lesson": "02-variables"
+  },
+  {
+    "id": "02-variables", "split": "training", "title": "Store values in variables",
+    "objective": "Assign an integer and use it in a calculation.",
+    "script": "Using Python 3.12, assign apples = 3. A variable name refers to a value. print(apples + 2) displays 5. Adding 2 here does not change the value assigned to apples.",
+    "code": "apples = 3\nprint(apples + 2)\n",
+    "exercise": "Assign oranges the value 4, then display twice that value.",
+    "solution": "oranges = 4\nprint(oranges * 2)\n",
+    "next_lesson": "03-loops"
+  },
+  {
+    "id": "03-loops", "split": "held_out", "title": "Repeat work with a for loop",
+    "objective": "Use range and a for loop to print three numbers.",
+    "script": "Using Python 3.12, write for number in range(3), followed by a colon. Indent print(number) by four spaces. range(3) produces 0, 1, and 2. The loop runs the indented statement once for each number.",
+    "code": "for number in range(3):\n    print(number)\n",
+    "exercise": "Print the numbers 1 through 3 using range(1, 4).",
+    "solution": "for number in range(1, 4):\n    print(number)\n",
+    "next_lesson": "Planned lesson: conditions and comparisons"
+  }
+]
