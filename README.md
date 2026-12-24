@@ -2,6 +2,20 @@
 
 A working local prototype with three agents: a creator assembles lesson packages from a curated syllabus, a reviewer checks artifacts without creator reasoning, and a manager proposes and evaluates bounded creator-policy improvements.
 
+## Virtual cat office
+
+Open the local office with:
+
+```powershell
+python -m channel_agents office
+```
+
+Visit **http://127.0.0.1:8765**. Mochi (creator), Cleo (reviewer), and Jasper (manager) are animated, bipedal cat characters with individual workstations. Click a teammate for role details. Start a demo to follow actual workflow events, see accepted improvements, and download the report. The office plays recorded events at a readable pace; animations can continue after the computation finishes.
+
+**Generate & save policy** runs the production workflow and saves lesson packages and an evaluated local policy. Demo runs stage changes only. Both modes use the same limits as the CLI. The office accepts one run at a time, binds only to loopback, requires same-origin requests and a per-session token for starting runs, and loads no external assets. Do not start another CLI run in the same folder while the office is running. Stop the server with Ctrl+C. Use `--port 8766` if the default port is occupied.
+
+The interface is responsive, supports keyboard controls and reduced motion, and uses original SVG characters and CSS furnishings. It adds no music, external fonts, paid calls, or publishing integration.
+
 Requires Python 3.12 or later. No dependencies, API keys, network calls, or installation needed. Run these commands from this folder:
 
 ```powershell

@@ -151,10 +151,15 @@ def accept(baseline: dict, candidate: dict) -> bool:
 
 
 class Workspace:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, observer=None):
         self.root = root.resolve()
         self.runtime = self.root / 'runtime'
         self.runtime.mkdir(parents=True, exist_ok=True)
+        self.observer = observer
+
+    def notify(self, agent: str, message: str):
+        if self.observer:
+            self.observer({'agent': agent, 'message': message, 'time': time.time()})
 
     def log(self, name: str, entry: dict):
         with (self.runtime / f'{name}.jsonl').open('a', encoding='utf-8') as stream:
@@ -172,6 +177,7 @@ class Workspace:
             write_json(path, initial)
 
     def run(self, limits: Limits, demo: bool = False) -> dict:
+        self.notify('manager', 'Opening the syllabus and checking resource limits.')
         self.initialize()
         budget = Budget(limits)
         run_id = uuid.uuid4().hex
@@ -200,7 +206,9 @@ class Workspace:
 
         def improve(current: dict, depth: int) -> dict:
             budget.check()
+            self.notify('creator', f'Preparing training lessons with policy {current["version"][:12]}.')
             baseline_train = evaluate(current, training, budget)
+            self.notify('reviewer', f'Independent review found {baseline_train["issue_count"]} training issues.')
             issues = [issue for group in baseline_train['findings'].values() for issue in group]
             if not issues:
                 return current
@@ -208,12 +216,14 @@ class Workspace:
                 raise RuntimeError('Improvement depth limit reached with unresolved issues')
             budget.step()
             candidate, hypothesis = Manager().propose(current, issues)
+            self.notify('manager', hypothesis)
             if candidate is None:
                 raise RuntimeError(hypothesis)
             baseline_test = evaluate(current, held_out, budget)
             candidate_train = evaluate(candidate, training, budget)
             candidate_test = evaluate(candidate, held_out, budget)
             approved = accept(baseline_train, candidate_train) and accept(baseline_test, candidate_test)
+            self.notify('reviewer', f'Iteration {depth + 1}: candidate {"passed" if approved else "failed"} training and held-out checks.')
             event = {'run_id': run_id, 'depth': depth, 'baseline': current['version'],
                      'candidate': candidate['version'], 'hypothesis': hypothesis,
                      'baseline_training': baseline_train, 'candidate_training': candidate_train,
@@ -242,6 +252,7 @@ class Workspace:
                 (directory / 'script.txt').write_text(lesson['script'] + '\n', encoding='utf-8')
                 self.log('past_lessons', {'run_id': run_id, 'lesson_id': case['id'],
                                          'policy': improved['version'], 'published': False})
+                self.notify('creator', f'Saved lesson package: {case["title"]}.')
             budget.check()
             # Demo stages changes only. Production commits only after a complete clean run.
             if not demo and improved != policy:
@@ -251,12 +262,14 @@ class Workspace:
             report = {'run_id': run_id, 'status': status, 'demo': demo,
                       'policy': improved, 'evaluation': final, 'experiments': events}
         except Exception as exc:
+            self.notify('manager', f'Run stopped: {exc}')
             self.alert(str(exc))
             self.log('mistakes', {'run_id': run_id, 'failure': str(exc)})
             report = {'run_id': run_id, 'status': 'stopped', 'reason': str(exc), 'experiments': events}
         report.update({'cost_usd': 0, 'elapsed_seconds': time.monotonic() - budget.started,
                        'limits': asdict(limits), 'publishing': 'disabled'})
         write_json(run_dir / 'report.json', report)
+        self.notify('manager', f'Run {report["status"]}. Report saved; publishing remains disabled.')
         return report
 
     def rollback(self):

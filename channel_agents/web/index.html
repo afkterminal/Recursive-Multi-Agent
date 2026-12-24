@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pawspace · Agent office</title><link rel="stylesheet" href="/office.css">
+  <script src="/office.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Office navigation">
+    <a class="brand" href="/" aria-label="Pawspace home">p<span>•</span></a>
+    <div class="rail-label">WORKSPACE</div>
+    <a class="nav selected" href="#office"><span>▦</span> The office <i>03</i></a>
+    <a class="nav" href="#team"><span>♧</span> Your team</a>
+    <a class="nav" href="#activity"><span>≋</span> Activity</a>
+    <div class="rail-note"><span class="small-paw">✳</span><strong>A little better,<br>every iteration.</strong><p>Small steps. Shared learning.<br>A very good team of cats.</p></div>
+    <div class="local"><span class="dot"></span> Local workspace</div>
+  </aside>
+  <main>
+    <header><div class="breadcrumb">Workspace <span>/</span> The office</div><div class="header-right"><span class="pill">LOCAL PROTOTYPE</span><span class="avatar">Y</span></div></header>
+    <section class="intro"><div><div class="eyebrow">WELCOME TO PAWSPACE</div><h1>Big ideas. Little paws.</h1><p>Your agents have a place to think, create, and get better together.</p></div><button id="run" class="primary">▶ <span>Start a demo</span></button></section>
+    <div class="workspace-grid">
+      <section class="office-card" id="office" aria-label="Virtual cat office">
+        <div class="room-heading"><div><span class="dot"></span> THE STUDIO <span class="room-sub">/ Python learning channel</span></div><span id="office-status">Team is ready</span></div>
+        <div class="scene">
+          <div class="window"><div class="cloud c1"></div><div class="cloud c2"></div><div class="hill"></div><div class="window-line"></div></div>
+          <div class="wall-art">MAKE<br><b>good</b><br>THINGS.</div>
+          <div class="wall-clock"><span></span></div>
+          <div class="board"><span>THIS WEEK</span><div class="sticky s1">create<br>something<br>helpful ✧</div><div class="sticky s2">review<br>learn<br>repeat ↗</div><div class="board-line"></div></div>
+          <div class="shelf"><i></i><i></i><i></i><div class="tiny-pot"></div></div>
+          <div class="floor"></div><div class="rug"></div>
+          <div class="plant"><div class="leaf l1"></div><div class="leaf l2"></div><div class="leaf l3"></div><div class="stem"></div><div class="pot"></div></div>
+          <div class="station creator-station"><div class="speech" id="creator-bubble">A fresh page, a new idea.</div><div class="cat-holder" data-cat="creator"></div><div class="desk"><div class="monitor"><span>&lt; / &gt;</span></div><div class="mug"></div><div class="notebook"></div><div class="desktop"></div><div class="leg left"></div><div class="leg right"></div></div><div class="nameplate">Mochi <span>Creator</span></div></div>
+          <div class="station reviewer-station"><div class="speech" id="reviewer-bubble">Ready for a second look.</div><div class="cat-holder" data-cat="reviewer"></div><div class="desk"><div class="monitor"><span>✓ ✓ ✓</span></div><div class="mug"></div><div class="notebook"></div><div class="desktop"></div><div class="leg left"></div><div class="leg right"></div></div><div class="nameplate">Cleo <span>Reviewer</span></div></div>
+          <div class="station manager-station"><div class="speech" id="manager-bubble">Let's make the next one better.</div><div class="cat-holder" data-cat="manager"></div><div class="desk"><div class="monitor"><span>↗ ↗ ↗</span></div><div class="mug"></div><div class="notebook"></div><div class="desktop"></div><div class="leg left"></div><div class="leg right"></div></div><div class="nameplate">Jasper <span>Manager</span></div></div>
+          <div class="floor-caption">THE BEST WORK HAPPENS TOGETHER.</div>
+        </div>
+        <div class="room-footer"><span>✦ <b>3 teammates</b> · One shared goal</span><span>Original vector characters · No audio</span></div>
+      </section>
+      <aside class="activity-card" id="activity"><div class="panel-title"><h2>Office activity</h2><span id="live-badge">READY</span></div><p class="panel-sub">A window into the team's work.</p><div id="activity-list" class="activity-list" aria-live="polite"><div class="empty-activity"><span>☕</span><h3>A quiet moment.</h3><p>Start a demo to see your team create, review, and improve a lesson.</p></div></div><div class="activity-bottom"><span class="dot"></span><span id="connection">Connecting to local office…</span></div></aside>
+    </div>
+    <section class="team-section" id="team"><div class="section-title"><h2>Meet your little team</h2><span>Different strengths. Shared knowledge.</span></div><div class="team-grid">
+      <button class="team-card" data-agent="creator"><div class="portrait peach" data-portrait="creator"></div><div><h3>Mochi <span>CREATOR</span></h3><p>Turns the syllabus into clear, useful lessons.</p><div class="agent-state" id="creator-state">● Ready to create</div></div><span class="card-arrow">↗</span></button>
+      <button class="team-card" data-agent="reviewer"><div class="portrait lavender" data-portrait="reviewer"></div><div><h3>Cleo <span>REVIEWER</span></h3><p>A careful eye for details and better learning.</p><div class="agent-state" id="reviewer-state">● Ready to review</div></div><span class="card-arrow">↗</span></button>
+      <button class="team-card" data-agent="manager"><div class="portrait sage" data-portrait="manager"></div><div><h3>Jasper <span>MANAGER</span></h3><p>Connects the dots. Helps everyone improve.</p><div class="agent-state" id="manager-state">● Ready to coordinate</div></div><span class="card-arrow">↗</span></button>
+    </div></section>
+    <section class="bottom-grid"><div class="improvement"><div class="eyebrow">THE IMPROVEMENT LOOP</div><h2>A little wiser with every round.</h2><p>Create <span>→</span> Review <span>→</span> Learn <span>→</span> Try again <span>↺</span></p><div class="metrics"><div><strong id="iterations">0</strong><span>accepted improvements</span></div><div><strong id="lessons">0</strong><span>lessons in latest run</span></div><div><strong>$0</strong><span>model spend</span></div></div></div><div class="run-panel"><div class="eyebrow">YOUR WORKSPACE</div><h2>Keep good work close.</h2><p id="result">Demo results stay local. Run the production workflow when you're ready to save an evaluated policy.</p><div class="run-actions"><button id="production" class="secondary">Generate &amp; save policy ↗</button><button id="report" class="text-button" disabled>Download report ↓</button></div><div class="guard-note">Bounded iterations · Independent checks · Publishing disabled</div></div></section>
+    <footer>PAWSPACE <span>A cozy home for your recursive agents.</span><span class="footer-right">Made for learning. Built to improve.</span></footer>
+  </main>
+</div>
+<dialog id="agent-dialog"><button id="close-dialog" class="close-dialog" aria-label="Close agent details">×</button><div id="dialog-portrait" class="dialog-portrait"></div><div class="eyebrow" id="dialog-role"></div><h2 id="dialog-name"></h2><p id="dialog-description"></p><p class="dialog-note">Local deterministic agent · Shared syllabus · Fixed resource limits</p></dialog>
+</body></html>
