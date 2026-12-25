@@ -3,3 +3,8 @@ __pycache__/
 .venv/
 .env
 runtime/
+.venv-build/
+.build-cache/
+.build-python/
+build/
+dist/

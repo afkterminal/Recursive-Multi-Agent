@@ -4,6 +4,24 @@ A working local prototype with three agents: a creator assembles lesson packages
 
 ## Virtual cat office
 
+### Windows executable
+
+Double-click `dist\RecursiveAgents.exe` to start the office and open it in your default browser. The executable includes Python, the syllabus, and the web interface; Python installation is not required to run it. Keep its console window open while using the app; press Ctrl+C or close the console to stop it.
+
+Saved runs and a first-run copy of the knowledge files live in `%LOCALAPPDATA%\Recursive Agents`. Existing knowledge files are preserved on subsequent launches. To use this repository's existing knowledge and runtime instead, run `dist\RecursiveAgents.exe --root .` from the repository folder. Each launch chooses an available loopback port; use `--port 8765` to select a fixed port.
+
+To rebuild on Windows with standard Python 3.12 or later (the build requires internet access):
+
+```powershell
+.\build_exe.ps1
+# Or choose a specific Windows Python installation:
+.\build_exe.ps1 -Python 'C:\Path\To\python.exe'
+```
+
+Build output is ignored by Git. The executable is unsigned.
+
+### Run from source
+
 Open the local office with:
 
 ```powershell
