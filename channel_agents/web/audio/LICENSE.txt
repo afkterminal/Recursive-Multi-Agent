@@ -1,0 +1,10 @@
+SPDX-License-Identifier: CC0-1.0
+
+The new rendered skyline textures and scenery assets created in studio-scene.js,
+and the original generated WAV files in channel_agents/web/audio/, are dedicated
+to the public domain under CC0 1.0 Universal, to the extent permitted by law.
+
+CC0 legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+This dedication does not cover existing project assets or code, or the bundled
+Three.js renderer, which retains its separate MIT license.

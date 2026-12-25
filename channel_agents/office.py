@@ -90,6 +90,12 @@ def make_server(root: Path, port: int = 8765):
                      '/office.css': ('office.css', 'text/css; charset=utf-8'),
                      '/office.js': ('office.js', 'text/javascript; charset=utf-8'),
                      '/room.js': ('room.js', 'text/javascript; charset=utf-8'),
+                     '/studio-scene.js': ('studio-scene.js', 'text/javascript; charset=utf-8'),
+                     '/studio-controls.js': ('studio-controls.js', 'text/javascript; charset=utf-8'),
+                     '/studio-motion.js': ('studio-motion.js', 'text/javascript; charset=utf-8'),
+                     '/studio-renderer.js': ('studio-renderer.js', 'text/javascript; charset=utf-8'),
+                     '/audio/step.wav': ('audio/step.wav', 'audio/wav'),
+                     '/audio/night-studio.wav': ('audio/night-studio.wav', 'audio/wav'),
                      '/vendor/three.module.js': ('vendor/three.module.js', 'text/javascript; charset=utf-8'),
                      '/vendor/THREE-LICENSE.txt': ('vendor/THREE-LICENSE.txt', 'text/plain; charset=utf-8')}
             if path in files:

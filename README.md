@@ -4,7 +4,11 @@ A working local prototype with three agents: a creator assembles lesson packages
 
 ## Virtual cat office
 
+The studio now has three selectable test checkpoints: **1 · Night setting**, **2 · Natural walking**, and **3 · All interactions** (default). See [ROOM_UPGRADE.md](ROOM_UPGRADE.md) for the complete 82-object inventory, action list, controls and tests, and [ASSET_SOURCES.md](ASSET_SOURCES.md) for sources and licenses.
+
 ### Windows executable
+
+The latest night-studio build is at `dist\night-studio\RecursiveAgents.exe`, alongside the older executable. Launch that version to use the three test modes. It uses the same default saved-data folder.
 
 Double-click `dist\RecursiveAgents.exe` to start the office and open it in your default browser. The executable includes Python, the syllabus, and the web interface; Python installation is not required to run it. Keep its console window open while using the app; press Ctrl+C or close the console to stop it.
 
@@ -31,14 +35,14 @@ python -m channel_agents office
 Visit **http://127.0.0.1:8765**. Explore a real 3D studio with Mochi (creator), Cleo (reviewer), and Jasper (manager). Each cat sits in an ergonomic chair with a lumbar cushion, headrest, armrests, a curved 26-inch monitor, and a matcha mug. The room includes two multi-level cat trees, a couch, plants, and a planning board on the wall.
 
 - **Overview:** drag to orbit, scroll to zoom, and click a cat for role details.
-- **Walk around:** WASD or arrow keys to move; drag to look. Furniture and room boundaries block movement. Touch controls provide movement and look buttons.
+- **Walk around:** WASD or arrows, Shift to walk faster. Click the room to capture the mouse; Esc releases it. Drag-to-look and touch controls also work. Acceleration and stopping are smooth, with sliding collisions against walls, furniture and agents. Head bob and footsteps have separate switches.
 - **Sit on couch:** watch the cats from the visitor's seat; drag to look, press E to stand.
-- **Planning board:** jump to a readable view of the wall board. E also interacts with nearby seating or the board. Esc returns to overview. The fullscreen button expands the room.
+- **Planning board:** jump to a readable view of the wall board. In interaction mode, look at a highlighted object within reach and press E or click to use it. F opens its available actions. R rotates a carried item, I inspects, G puts it down, and T throws gently. **Room objects** lists every assembly with a Find button. The fullscreen button expands the room.
 - **Live updates:** the wall board, desk screens, and sidebar refresh from actual workflow events every half second. Completed runs show accepted improvements, saved lessons, and downloadable reports. Runs can finish in less than a second; **Watch run replay** animates recorded events at a readable pace and is explicitly labeled REPLAY.
 
 **Generate & save policy** runs the production workflow and saves lesson packages and an evaluated local policy. Demo runs stage changes only. Both modes use the same limits as the CLI. The office accepts one run at a time, binds only to loopback, requires same-origin requests and a per-session token for starting runs, and loads no external assets. Do not start another CLI run in the same folder while the office is running. Stop the server with Ctrl+C. Use `--port 8766` if the default port is occupied.
 
-The interface is responsive, supports keyboard controls and reduced motion, and uses original procedural 3D characters and furnishings. WebGL and browser graphics acceleration are required for the room; workflow controls and the HTML planning board still work if 3D rendering is unavailable. It adds no music, external fonts, paid calls, or publishing integration. Three.js 0.160.1 is bundled locally under the MIT license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The interface is responsive, supports keyboard controls and reduced motion, and uses original procedural 3D characters and furnishings. The night view includes a layered city-window portal, lit skyline, moon, stars, drifting clouds, warm lamps, cool moonlight, monitor glow, accent strips and subtle bloom. Low graphics disables shadows/bloom, reduces local lights and caps pixel ratio at 1. WebGL and browser graphics acceleration are required for the room; workflow controls and the HTML planning board still work if 3D rendering is unavailable. Optional original audio is bundled locally: footsteps start off, and music starts only through the speaker. No external fonts, paid runtime calls or publishing integration are added. Three.js 0.160.1 is bundled locally under the MIT license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 For the optional browser smoke test, install `playwright-core` with `npm install --prefix .build-tools playwright-core`, start `python launch_office.py --root runtime/browser-check --port 8768 --no-browser`, and run `node tests/browser_office.cjs http://127.0.0.1:8768` in a second terminal. It uses installed Chrome (override `CHROME_PATH` if needed) and saves screenshots under `build/browser-check/`.
 

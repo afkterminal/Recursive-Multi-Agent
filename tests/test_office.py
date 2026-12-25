@@ -41,7 +41,8 @@ class OfficeTests(unittest.TestCase):
 
     def test_office_assets_and_no_arbitrary_file_reads(self):
         for path in ('/', '/office.js', '/office.css', '/room.js', '/paw.svg', '/vendor/three.module.js',
-                     '/vendor/THREE-LICENSE.txt'):
+                     '/vendor/THREE-LICENSE.txt', '/studio-scene.js', '/studio-renderer.js',
+                     '/studio-controls.js', '/studio-motion.js', '/audio/step.wav', '/audio/night-studio.wav'):
             with self.request(path) as response:
                 self.assertEqual(response.status, 200)
                 self.assertIn("frame-ancestors 'none'", response.headers['Content-Security-Policy'])

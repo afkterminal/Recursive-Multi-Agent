@@ -15,7 +15,7 @@ function showAgent(role){const cat=team[role];openDialog(cat.role.toUpperCase(),
 document.querySelectorAll('[data-agent]').forEach(b=>b.onclick=()=>showAgent(b.dataset.agent));
 $('#close-dialog').onclick=()=>dialog.close();
 $('#help').onclick=()=>openDialog('MAKE YOURSELF COMFORTABLE','A little room to explore.',
-  'Overview: drag to orbit and scroll to zoom. Walk around: use WASD or the arrow keys to move; drag the room to look. On touch screens, use the arrow pad and look buttons. E interacts with nearby furniture; Esc returns to overview. The couch button lets you sit and watch; press E to stand. Click a cat for role details. The planning board shows actual workflow events and results, refreshed twice a second. Runs are fast; Watch run replay plays recorded events at a slower pace.');
+  'Choose Test mode 1, 2 or 3 to test the changes in order. Overview: drag to orbit, scroll to zoom. Walking modes 2/3: WASD or arrows, Shift faster, click to capture the mouse, Esc to release; drag and touch controls also work. Mode 3: look at a highlighted nearby object, E to use or F for all actions. Carry: R rotates, I inspects, G puts down, T throws gently. E stands from a seat. Room objects lists every assembly with a Find button. Graphics, bloom, head bob and footsteps have switches. The speaker starts quiet original music only on request. The board shows actual workflow events; fast runs can be watched with the labeled replay.');
 let room=null;
 try {room=createRoom(showAgent);}catch(error){
   $('#loading').className='error';$('#loading').textContent='The 3D room needs WebGL and hardware acceleration. Enable graphics acceleration in your browser and reload. The live planning board and run controls still work.';

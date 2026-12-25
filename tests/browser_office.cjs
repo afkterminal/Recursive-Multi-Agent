@@ -6,7 +6,8 @@ const path = require('node:path');
 const fs = require('node:fs');
 
 (async () => {
-  const origin = process.argv[2] || 'http://127.0.0.1:8768';
+  const origin = new URL(process.argv[2] || 'http://127.0.0.1:8768').origin;
+  const entry=origin+'/?stage=1';
   const screenshots = path.resolve('build/browser-check');
   fs.mkdirSync(screenshots, {recursive:true});
   const browser = await chromium.launch({
@@ -15,16 +16,17 @@ const fs = require('node:fs');
   });
   try {
     const page = await browser.newPage({viewport:{width:1440,height:1120}, reducedMotion:'reduce'});
+    await page.addInitScript(()=>localStorage.setItem('pawspace-graphics','low'));
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('favicon'))errors.push(m.text());});
     const remote=[];page.on('request',r=>{if(!r.url().startsWith(origin))remote.push(r.url());});
-    await page.goto(origin);
+    await page.goto(entry);
     await page.waitForFunction(()=>document.querySelector('#loading').hidden);
     await page.waitForFunction(()=>!document.querySelector('#run').disabled);
     assert.deepEqual(errors,[], 'Room initializes without JavaScript or WebGL errors');
     const drawCalls=Number(await page.locator('#room-canvas').getAttribute('data-draw-calls'));
-    assert(drawCalls<200,`Static geometry stays batched (${drawCalls} draw calls)`);
+    assert(drawCalls<450,`Object geometry stays batched (${drawCalls} draw calls)`);
     await page.screenshot({path:path.join(screenshots,'overview.png'),fullPage:true});
     await page.locator('#walk').click();
     assert.match(await page.locator('#view-label').textContent(),/Walking/);
@@ -78,7 +80,7 @@ const fs = require('node:fs');
     await page.close();
     const fallback=await browser.newPage();
     await fallback.addInitScript(()=>{const getContext=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/.test(type)?null:getContext.call(this,type,...args);};});
-    await fallback.goto(origin);await fallback.waitForFunction(()=>document.querySelector('#loading').classList.contains('error'));
+    await fallback.goto(entry);await fallback.waitForFunction(()=>document.querySelector('#loading').classList.contains('error'));
     await fallback.waitForFunction(()=>!document.querySelector('#run').disabled);
     assert.equal(await fallback.locator('.task').count(),3,'Planning board works when WebGL is unavailable');
     await fallback.close();

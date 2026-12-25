@@ -16,4 +16,4 @@ channel-agents = "channel_agents.__main__:main"
 include = ["channel_agents*"]
 
 [tool.setuptools.package-data]
-channel_agents = ["web/*.html", "web/*.css", "web/*.js", "web/*.svg", "web/vendor/*.js", "web/vendor/*.txt"]
+channel_agents = ["web/*.html", "web/*.css", "web/*.js", "web/*.svg", "web/vendor/*.js", "web/vendor/*.txt", "web/audio/*.wav", "web/audio/*.txt"]
