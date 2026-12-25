@@ -40,7 +40,8 @@ class OfficeTests(unittest.TestCase):
         return urllib.request.urlopen(urllib.request.Request(self.url + path, data=data, headers=headers), timeout=3)
 
     def test_office_assets_and_no_arbitrary_file_reads(self):
-        for path in ('/', '/office.js', '/office.css'):
+        for path in ('/', '/office.js', '/office.css', '/room.js', '/paw.svg', '/vendor/three.module.js',
+                     '/vendor/THREE-LICENSE.txt'):
             with self.request(path) as response:
                 self.assertEqual(response.status, 200)
                 self.assertIn("frame-ancestors 'none'", response.headers['Content-Security-Policy'])

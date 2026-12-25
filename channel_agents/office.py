@@ -86,8 +86,12 @@ def make_server(root: Path, port: int = 8765):
             if path == '/api/state':
                 return self.send(200, office.state())
             files = {'/': ('index.html', 'text/html; charset=utf-8'),
+                     '/paw.svg': ('paw.svg', 'image/svg+xml'),
                      '/office.css': ('office.css', 'text/css; charset=utf-8'),
-                     '/office.js': ('office.js', 'text/javascript; charset=utf-8')}
+                     '/office.js': ('office.js', 'text/javascript; charset=utf-8'),
+                     '/room.js': ('room.js', 'text/javascript; charset=utf-8'),
+                     '/vendor/three.module.js': ('vendor/three.module.js', 'text/javascript; charset=utf-8'),
+                     '/vendor/THREE-LICENSE.txt': ('vendor/THREE-LICENSE.txt', 'text/plain; charset=utf-8')}
             if path in files:
                 name, mime = files[path]
                 return self.send(200, (static / name).read_bytes(), mime)

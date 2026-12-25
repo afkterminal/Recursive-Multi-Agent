@@ -1,131 +1,110 @@
-'use strict';
-const team = {
-  creator: {name:'Mochi', role:'Creator', fur:'#dfaa72', dark:'#b77e4d', shirt:'#f4e7cc', accent:'#bf7953', description:'Mochi assembles each Python lesson from the shared syllabus, including code, an exercise, a solution, and the next lesson. Every package goes through independent review.'},
-  reviewer: {name:'Cleo', role:'Reviewer', fur:'#a4a8b2', dark:'#787e8d', shirt:'#ece5ef', accent:'#929277', description:'Cleo checks lesson artifacts without seeing the creator’s reasoning. Fixed checks look for missing materials, syntax errors, transcript mismatches, accessibility metadata, and missing rights records.'},
-  manager: {name:'Jasper', role:'Manager', fur:'#e3c798', dark:'#bd9b68', shirt:'#dde4cc', accent:'#68876a', description:'Jasper proposes bounded improvements, compares candidates with the baseline on training and held-out lessons, and accepts only changes that pass. Limits and review criteria cannot be changed by the agents.'}
-};
-function catSVG(role) {
-  const c = team[role];
-  return `<svg class="cat-svg" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${c.name}, a bipedal cat wearing office clothes">
-  <ellipse cx="62" cy="172" rx="34" ry="5" fill="#6b624a" opacity=".12"/>
-  <path d="M87 133 C119 146 113 106 102 114" fill="none" stroke="${c.fur}" stroke-width="11" stroke-linecap="round"/>
-  <path d="M43 132 L41 164 Q45 172 56 166 L58 137 M65 137 L66 166 Q78 172 82 164 L79 132" fill="${c.dark}" stroke="#665c4b" stroke-opacity=".15" stroke-width="2"/>
-  <ellipse cx="47" cy="167" rx="13" ry="5" fill="#514f43"/><ellipse cx="75" cy="167" rx="13" ry="5" fill="#514f43"/>
-  <path d="M36 89 Q59 81 84 89 L91 134 Q61 145 30 134 Z" fill="${c.shirt}" stroke="${c.dark}" stroke-width="1.4"/>
-  <path d="M35 94 Q21 103 24 124 Q29 132 35 124 L40 109 M83 94 Q98 104 96 123 Q92 132 85 124 L79 108" fill="${c.shirt}" stroke="${c.dark}" stroke-width="1.4"/>
-  <ellipse cx="28" cy="125" rx="7" ry="8" fill="${c.fur}"/><ellipse cx="91" cy="125" rx="7" ry="8" fill="${c.fur}"/>
-  <path d="M44 86 L60 100 L76 86 L71 107 L60 100 L49 107 Z" fill="#fff9ec"/>
-  ${role === 'manager' ? '<path d="M57 100 L64 100 L67 122 L61 130 L55 122 Z" fill="#68876a"/>' : `<path d="M43 110 Q60 118 78 110 L79 136 Q61 143 41 135 Z" fill="${c.accent}" opacity=".8"/><path d="M46 92 L44 115 M76 92 L78 115" stroke="${c.accent}" stroke-width="4"/>`}
-  <path d="M27 50 L22 14 Q22 8 29 14 L48 29 Q60 25 75 29 L94 13 Q101 8 99 19 L96 52 Q101 83 78 92 Q59 101 39 91 Q18 81 27 50 Z" fill="${c.fur}" stroke="${c.dark}" stroke-width="1.6"/>
-  <path d="M28 21 L31 44 L43 32 Z M91 21 L79 33 L94 43 Z" fill="#d99f8e"/>
-  <path d="M49 29 L52 41 M61 28 L61 40 M72 30 L69 41" stroke="${c.dark}" stroke-width="4" stroke-linecap="round"/>
-  <ellipse cx="60" cy="77" rx="22" ry="15" fill="#f5e7d0" opacity=".85"/>
-  <path d="M37 58 Q43 54 48 58 M73 58 Q79 54 84 58" stroke="#534f42" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <ellipse cx="44" cy="63" rx="3" ry="4" fill="#414a3f"/><ellipse cx="78" cy="63" rx="3" ry="4" fill="#414a3f"/>
-  <circle cx="45" cy="62" r="1" fill="white"/><circle cx="79" cy="62" r="1" fill="white"/>
-  <path d="M55 73 Q60 70 65 73 L60 78 Z" fill="#b77b71"/><path d="M60 78 L60 82 Q55 87 52 82 M60 82 Q65 87 69 82" fill="none" stroke="#7d6654" stroke-width="1.3" stroke-linecap="round"/>
-  <path d="M24 70 L39 73 M22 78 L38 78 M82 73 L99 69 M83 79 L101 79" stroke="${c.dark}" stroke-width="1.1"/>
-  ${role === 'reviewer' ? '<g fill="none" stroke="#555d61" stroke-width="2"><rect x="32" y="54" width="23" height="19" rx="7"/><rect x="67" y="54" width="23" height="19" rx="7"/><path d="M55 60 Q61 56 67 60"/></g>' : ''}
-  </svg>`;
-}
-document.querySelectorAll('[data-cat]').forEach(el => el.innerHTML = catSVG(el.dataset.cat));
-document.querySelectorAll('[data-portrait]').forEach(el => el.innerHTML = catSVG(el.dataset.portrait));
-const dialog = document.querySelector('#agent-dialog');
-document.querySelectorAll('[data-agent]').forEach(button => button.addEventListener('click', () => {
-  const role = button.dataset.agent, cat = team[role];
-  document.querySelector('#dialog-portrait').innerHTML = catSVG(role);
-  document.querySelector('#dialog-role').textContent = cat.role.toUpperCase();
-  document.querySelector('#dialog-name').textContent = cat.name;
-  document.querySelector('#dialog-description').textContent = cat.description;
-  dialog.showModal();
-}));
-document.querySelector('#close-dialog').addEventListener('click', () => dialog.close());
+import {createRoom} from './room.js';
 
-let token, seen = 0, runNumber = -1, queue = [], animating = false, latestReport = null, serverBusy = false;
-const demoButton = document.querySelector('#run'), productionButton = document.querySelector('#production');
-function setControls() {
-  const busy = serverBusy || animating || queue.length > 0;
-  demoButton.disabled = productionButton.disabled = busy || !token;
-  demoButton.querySelector('span').textContent = busy ? 'Team at work…' : 'Start a demo';
-  document.querySelector('#office-status').textContent = busy ? 'Following the run log' : 'Team is ready';
-  document.querySelector('#live-badge').textContent = busy ? 'RUN LOG' : 'READY';
+const team={
+  creator:{name:'Mochi',role:'Creator',task:'Assemble lesson packages',description:'Mochi turns the shared syllabus into lesson packages with code, exercises, solutions, and a next step. Every package goes through independent review.'},
+  reviewer:{name:'Cleo',role:'Reviewer',task:'Check training & held-out lessons',description:'Cleo checks artifacts independently: required materials, Python syntax, transcript consistency, accessibility metadata, and rights records. The creator cannot change these checks.'},
+  manager:{name:'Jasper',role:'Manager',task:'Evaluate bounded improvements',description:'Jasper proposes small policy changes and compares candidates against the baseline on training and held-out lessons. Only evaluated changes can be promoted. Resource limits stay fixed.'},
+};
+const $=s=>document.querySelector(s);
+const dialog=$('#details');
+function openDialog(role,title,text) {
+  $('#dialog-role').textContent=role;$('#dialog-name').textContent=title;
+  $('#dialog-body').replaceChildren();const p=document.createElement('p');p.textContent=text;$('#dialog-body').append(p);dialog.showModal();
+}
+function showAgent(role){const cat=team[role];openDialog(cat.role.toUpperCase(),cat.name,cat.description);}
+document.querySelectorAll('[data-agent]').forEach(b=>b.onclick=()=>showAgent(b.dataset.agent));
+$('#close-dialog').onclick=()=>dialog.close();
+$('#help').onclick=()=>openDialog('MAKE YOURSELF COMFORTABLE','A little room to explore.',
+  'Overview: drag to orbit and scroll to zoom. Walk around: use WASD or the arrow keys to move; drag the room to look. On touch screens, use the arrow pad and look buttons. E interacts with nearby furniture; Esc returns to overview. The couch button lets you sit and watch; press E to stand. Click a cat for role details. The planning board shows actual workflow events and results, refreshed twice a second. Runs are fast; Watch run replay plays recorded events at a slower pace.');
+let room=null;
+try {room=createRoom(showAgent);}catch(error){
+  $('#loading').className='error';$('#loading').textContent='The 3D room needs WebGL and hardware acceleration. Enable graphics acceleration in your browser and reload. The live planning board and run controls still work.';
+  console.error('Unable to initialize 3D room',error);
+  document.querySelectorAll('.view-tools button').forEach(b=>b.disabled=true);
+}
+const cardNodes={};
+Object.entries(team).forEach(([role,cat])=>{
+  const card=document.createElement('div');card.className='task';card.dataset.status='Ready';
+  const top=document.createElement('div');top.className='task-top';const name=document.createElement('strong');name.textContent=cat.name+' / '+cat.role;
+  const status=document.createElement('span');status.textContent='Ready';top.append(name,status);
+  const message=document.createElement('p');message.textContent=cat.task;card.append(top,message);$('#board-cards').append(card);
+  cardNodes[role]={card,status,message};
+});
+const replay=document.createElement('button');replay.id='replay';replay.className='quiet';replay.textContent='Watch run replay';replay.hidden=true;$('.report').append(replay);
+let token=null,state={busy:false,events:[],report:null,error:null,run_number:0},connected=false,seen=0,runNumber=-1;
+let submitting=false,lastBoardKey='',replayIndex=-1,replayTimer=null;
+function stopReplay(){clearTimeout(replayTimer);replayIndex=-1;replay.textContent='Watch run replay';}
+function boardModel() {
+  const events=submitting?[]:state.events||[],report=submitting?null:state.report;
+  const playing=replayIndex>=0;
+  const visible=playing?events.slice(0,replayIndex+1):events;
+  const last=visible.at(-1),busy=state.busy&&!playing;
+  const finished=!!report&&!playing,failed=state.error||report?.status==='stopped';
+  let label=!connected?'Disconnected · last known state':submitting?'Starting local workflow…':playing?`REPLAY · ${replayIndex+1} / ${events.length} recorded events`:state.error?'Run failed':busy?'Working · '+(team[last?.agent]?.role||'Starting'):report?report.status==='completed'?'Run completed':'Run stopped':'Ready to begin';
+  const saved=report?.output_count??events.filter(e=>e.message.startsWith('Saved lesson package:')).length;
+  return {label,connected,busy:connected&&(busy||playing),activeRole:last?.agent,
+    events:visible.length,accepted:report?.experiments?.filter(e=>e.accepted).length||0,saved,
+    cards:Object.entries(team).map(([role,cat])=>{
+      const latest=visible.filter(e=>e.agent===role).at(-1);
+      const status=finished?(failed?'Stopped':'Done'):state.error?'Stopped':latest?(last?.agent===role&&(busy||playing)?'Working':'Seen'):busy?'Queued':'Ready';
+      return {role,name:cat.name,status,message:latest?.message||cat.task};
+    })};
+}
+function render() {
+  const model=boardModel(),report=submitting?null:state.report;
+  $('#run').disabled=$('#production').disabled=!connected||!token||state.busy||submitting;
+  $('#run').firstChild.textContent=state.busy?'Team at work… ':submitting?'Starting… ':'Start a demo ';
+  $('#connection').textContent=connected?'Connected · local studio':'Disconnected · check the app window';
+  $('#live-badge').textContent=!connected?'OFFLINE':replayIndex>=0?'REPLAY':state.busy?'LIVE':'READY';
+  $('#stage-label').textContent=model.label;$('#event-count').textContent=`${state.events.length} events`;
+  $('#office-status').textContent=replayIndex>=0?model.label:state.busy?'Actual agent workflow in progress.':report?'Run finished. Take a seat or watch the recorded replay.':'A quiet moment in the studio.';
+  $('#run-summary').textContent=state.run_number?`Run ${state.run_number} · ${report?.demo?'Demo — policy staged only':report?'Production workflow':state.busy?'Executing locally':'Awaiting results'}`:'Start a run to see the team’s actual progress.';
+  model.cards.forEach(card=>{const node=cardNodes[card.role];node.card.dataset.status=card.status;node.status.textContent=card.status;node.message.textContent=card.message;});
+  $('#iterations').textContent=model.accepted;$('#lessons').textContent=model.saved;
+  $('#report').disabled=!report;replay.hidden=!state.events.length||state.busy;
+  if(state.error)$('#result').textContent='Run failed: '+state.error;
+  else if(report)$('#result').textContent=report.status==='completed'?`${report.demo?'Demo complete. Changes staged only.':'Lessons saved. Evaluated policy is active.'} Report: runtime/runs/${report.run_id}/.`:`Run stopped: ${report.reason}. The active policy was retained.`;
+  else if(state.busy)$('#result').textContent='Showing real workflow events as they arrive. Runs can finish in less than a second.';
+  const boardKey=JSON.stringify(model);
+  if(boardKey!==lastBoardKey){room?.update(model);lastBoardKey=boardKey;}
 }
 function addEvent(event) {
-  const role = team[event.agent] ? event.agent : 'manager', cat = team[role];
-  document.querySelector('.empty-activity')?.remove();
-  const row = document.createElement('div'); row.className = 'event';
-  const icon = document.createElement('div'); icon.className = 'event-icon'; icon.textContent = cat.name[0];
-  const content = document.createElement('div'), title = document.createElement('strong'), clock = document.createElement('time'), message = document.createElement('p');
-  title.textContent = cat.name; clock.textContent = new Date(event.time * 1000).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); message.textContent = event.message;
-  content.append(title, clock, message); row.append(icon, content);
-  const list = document.querySelector('#activity-list'); list.append(row); list.scrollTop = list.scrollHeight;
-  document.querySelectorAll('.station').forEach(el => el.classList.remove('working'));
-  document.querySelector(`.${role}-station`).classList.add('working');
-  document.querySelector(`#${role}-bubble`).textContent = event.message;
-  document.querySelector(`#${role}-state`).textContent = '● ' + (role === 'creator' ? 'Creating lessons' : role === 'reviewer' ? 'Checking the work' : 'Coordinating improvements');
+  $('#activity-list .empty')?.remove();const row=document.createElement('div');row.className='event';
+  const name=document.createElement('strong');name.textContent=team[event.agent]?.name||'Studio';
+  const time=document.createElement('time');time.textContent=new Date(event.time*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const message=document.createElement('p');message.textContent=event.message;row.append(name,time,message);$('#activity-list').append(row);$('#activity-list').scrollTop=$('#activity-list').scrollHeight;
 }
-function drainQueue() {
-  if (animating || !queue.length) return;
-  animating = true; setControls();
-  function next() {
-    if (queue.length) {
-      addEvent(queue.shift());
-      window.setTimeout(next, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
-    } else {
-      animating = false;
-      document.querySelectorAll('.station').forEach(el => el.classList.remove('working'));
-      Object.keys(team).forEach(role => document.querySelector(`#${role}-state`).textContent = '● Ready for the next task');
-      setControls(); renderReport();
-    }
-  } next();
-}
-function renderReport() {
-  if (!latestReport || animating || queue.length) return;
-  document.querySelector('#iterations').textContent = latestReport.experiments.filter(e => e.accepted).length;
-  document.querySelector('#lessons').textContent = latestReport.evaluation ? Object.keys(latestReport.evaluation.findings).length : 0;
-  document.querySelector('#result').textContent = latestReport.status === 'completed'
-    ? `${latestReport.demo ? 'Demo complete. Policy changes were staged only.' : 'Lessons saved. Evaluated policy is active.'} Report and lesson packages are in runtime/runs/${latestReport.run_id}/.`
-    : `Stopped: ${latestReport.reason}. The active policy was retained. Check the local alerts log.`;
-  document.querySelector('#report').disabled = false;
-}
-async function poll() {
+async function poll(){
   try {
-    const response = await fetch('/api/state'); if (!response.ok) throw Error('Office unavailable');
-    const state = await response.json(); token = state.token; serverBusy = state.busy;
-    document.querySelector('#connection').textContent = 'Connected · Local workflow';
-    if (state.run_number !== runNumber) {
-      runNumber = state.run_number; seen = 0; queue = [];
-      if (runNumber > 0) document.querySelector('#activity-list').replaceChildren();
-    }
-    if (state.events.length < seen) seen = 0;
-    queue.push(...state.events.slice(seen)); seen = state.events.length;
-    latestReport = state.report;
-    if (state.error) document.querySelector('#result').textContent = `Run failed: ${state.error}`;
-    drainQueue(); setControls(); renderReport();
-  } catch (error) {
-    token = null; setControls();
-    document.querySelector('#connection').textContent = 'Disconnected · Check the local server';
-  } finally { window.setTimeout(poll, 900); }
+    const response=await fetch('/api/state',{cache:'no-store'});if(!response.ok)throw Error('Office unavailable');
+    const next=await response.json();connected=true;token=next.token;
+    if(next.run_number!==runNumber){runNumber=next.run_number;seen=0;stopReplay();if(next.run_number)$('#activity-list').replaceChildren();}
+    state=next;
+    if(state.events.length<seen)seen=0;
+    state.events.slice(seen).forEach(addEvent);seen=state.events.length;
+  }catch{connected=false;token=null;stopReplay();}
+  render();setTimeout(poll,500);
 }
-async function start(mode) {
-  demoButton.disabled = productionButton.disabled = true;
+async function start(mode){
+  stopReplay();submitting=true;render();
   try {
-    const response = await fetch('/api/run', {method:'POST', headers:{'Content-Type':'application/json', 'X-Office-Token':token}, body:JSON.stringify({mode})});
-    if (!response.ok) { const data = await response.json(); throw Error(data.error); }
-    seen = 0; queue = []; latestReport = null; serverBusy = true;
-    document.querySelector('#activity-list').replaceChildren();
-    document.querySelector('#report').disabled = true;
-    document.querySelector('#iterations').textContent = '0'; document.querySelector('#lessons').textContent = '0';
-    document.querySelector('#result').textContent = 'Following real workflow events. The office plays the log at a readable pace; execution may finish sooner.';
-  } catch (error) { document.querySelector('#result').textContent = error.message; }
-  setControls();
+    const response=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Token':token},body:JSON.stringify({mode})});
+    if(!response.ok){const data=await response.json();throw Error(data.error||'Could not start run');}
+    state={...state,busy:true,events:[],report:null,error:null};seen=0;
+    $('#activity-list').replaceChildren();$('#result').textContent='Starting the local workflow…';
+  }catch(error){$('#result').textContent=error.message;}
+  submitting=false;render();
 }
-demoButton.addEventListener('click', () => start('demo'));
-productionButton.addEventListener('click', () => start('run'));
-document.querySelector('#report').addEventListener('click', () => {
-  if (!latestReport) return;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(latestReport, null, 2)], {type:'application/json'}));
-  const link = document.createElement('a'); link.href = url; link.download = `pawspace-${latestReport.run_id}.json`; link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-setControls(); poll();
+$('#run').onclick=()=>start('demo');$('#production').onclick=()=>start('run');
+$('#report').onclick=()=>{
+  if(!state.report)return;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(state.report,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=`pawspace-${state.report.run_id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+replay.onclick=()=>{
+  if(replayIndex>=0){stopReplay();render();return;}
+  replayIndex=0;replay.textContent='Stop replay';
+  function next(){render();replayTimer=setTimeout(()=>{replayIndex++;if(replayIndex>=state.events.length){stopReplay();render();}else next();},1100);}
+  next();
+};
+render();poll();

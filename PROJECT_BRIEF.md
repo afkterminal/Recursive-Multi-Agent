@@ -1,6 +1,6 @@
 # Python Learning Channel with Improving Agents
 
-Status: An offline creator/reviewer/manager prototype and local virtual cat office are implemented; see README.md for commands and limits. Channel research, demand validation, paid model integration, video rendering, and publishing are still pending.
+Status: An offline creator/reviewer/manager prototype and walkable 3D virtual cat office are implemented; see README.md for commands and limits. The studio includes ergonomic workstations, matcha mugs, cat trees, couch seating, and a planning board driven by real workflow events. Channel research, demand validation, paid model integration, video rendering, and publishing are still pending.
 
 ## Virtual office
 

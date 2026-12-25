@@ -28,11 +28,19 @@ Open the local office with:
 python -m channel_agents office
 ```
 
-Visit **http://127.0.0.1:8765**. Mochi (creator), Cleo (reviewer), and Jasper (manager) are animated, bipedal cat characters with individual workstations. Click a teammate for role details. Start a demo to follow actual workflow events, see accepted improvements, and download the report. The office plays recorded events at a readable pace; animations can continue after the computation finishes.
+Visit **http://127.0.0.1:8765**. Explore a real 3D studio with Mochi (creator), Cleo (reviewer), and Jasper (manager). Each cat sits in an ergonomic chair with a lumbar cushion, headrest, armrests, a curved 26-inch monitor, and a matcha mug. The room includes two multi-level cat trees, a couch, plants, and a planning board on the wall.
+
+- **Overview:** drag to orbit, scroll to zoom, and click a cat for role details.
+- **Walk around:** WASD or arrow keys to move; drag to look. Furniture and room boundaries block movement. Touch controls provide movement and look buttons.
+- **Sit on couch:** watch the cats from the visitor's seat; drag to look, press E to stand.
+- **Planning board:** jump to a readable view of the wall board. E also interacts with nearby seating or the board. Esc returns to overview. The fullscreen button expands the room.
+- **Live updates:** the wall board, desk screens, and sidebar refresh from actual workflow events every half second. Completed runs show accepted improvements, saved lessons, and downloadable reports. Runs can finish in less than a second; **Watch run replay** animates recorded events at a readable pace and is explicitly labeled REPLAY.
 
 **Generate & save policy** runs the production workflow and saves lesson packages and an evaluated local policy. Demo runs stage changes only. Both modes use the same limits as the CLI. The office accepts one run at a time, binds only to loopback, requires same-origin requests and a per-session token for starting runs, and loads no external assets. Do not start another CLI run in the same folder while the office is running. Stop the server with Ctrl+C. Use `--port 8766` if the default port is occupied.
 
-The interface is responsive, supports keyboard controls and reduced motion, and uses original SVG characters and CSS furnishings. It adds no music, external fonts, paid calls, or publishing integration.
+The interface is responsive, supports keyboard controls and reduced motion, and uses original procedural 3D characters and furnishings. WebGL and browser graphics acceleration are required for the room; workflow controls and the HTML planning board still work if 3D rendering is unavailable. It adds no music, external fonts, paid calls, or publishing integration. Three.js 0.160.1 is bundled locally under the MIT license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+For the optional browser smoke test, install `playwright-core` with `npm install --prefix .build-tools playwright-core`, start `python launch_office.py --root runtime/browser-check --port 8768 --no-browser`, and run `node tests/browser_office.cjs http://127.0.0.1:8768` in a second terminal. It uses installed Chrome (override `CHROME_PATH` if needed) and saves screenshots under `build/browser-check/`.
 
 Requires Python 3.12 or later. No dependencies, API keys, network calls, or installation needed. Run these commands from this folder:
 
